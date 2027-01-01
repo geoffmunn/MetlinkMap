@@ -5,8 +5,18 @@
 
 app = 'metlinkmap'
 primary_region = 'iad'
+# Loading the timetable briefly needs most of the machine's memory. Swap turns
+# a tight moment into a slow one instead of a crash.
+swap_size_mb = 256
 
 [build]
+
+# The server only answers requests from its own machine unless told otherwise,
+# and Fly's proxy connects from outside on the port named below.
+[env]
+  HOST = '0.0.0.0'
+  PORT = '8080'
+
 [http_service]
   internal_port = 8080
   force_https = true

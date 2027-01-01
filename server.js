@@ -58,7 +58,7 @@ function fail(status, message) {
 }
 
 async function fetchVehicles() {
-  if (!config.apiKey) throw fail(500, 'No Metlink API key: set METLINK_API_KEY in the .env file');
+  if (!config.apiKey) throw fail(500, 'No Metlink API key: set METLINK_API_KEY on the server');
   let res;
   try {
     res = await fetch(`${config.apiBase}/gtfs-rt/vehiclepositions`, {
@@ -292,7 +292,8 @@ function listen(port, attemptsLeft) {
     const shown = config.host === '0.0.0.0' || config.host === '::' ? 'localhost' : config.host;
     console.log(`\n  Metlink live map:  http://${shown}:${server.address().port}\n`);
     if (!config.apiKey) {
-      console.log('  No API key found. Put METLINK_API_KEY=your-key in a file named .env\n');
+      console.log('  No API key found. Put METLINK_API_KEY=your-key in a file named .env,\n' +
+                  '  or set it as a secret if this is running on a hosting service.\n');
     }
   });
 }

@@ -26,6 +26,19 @@ Settings live in a file named `.env` next to `server.js`. It is listed in
 | `PORT` | Port to serve on. | `3000` |
 | `HOST` | Address to listen on. Use `0.0.0.0` to open the map from a phone on the same Wi-Fi. | `127.0.0.1` |
 
+## Hosting on Fly.io
+
+`fly.toml` and `Dockerfile` set this up. Two things differ from running it at home:
+
+- There is no `.env` file on the host, so the key is stored as a secret named
+  `METLINK_API_KEY`: in the Fly dashboard under the app's **Secrets**, or with
+  `fly secrets set METLINK_API_KEY=your-key`.
+- `fly.toml` sets `HOST` to `0.0.0.0` and `PORT` to `8080`, which is where Fly's
+  proxy looks for the app.
+
+The machine stops when nobody is watching and starts again on the next visit,
+which takes a few seconds while it downloads the timetable.
+
 ## Using the map
 
 - Click a vehicle to see its route, destination, speed and how full it is, and
