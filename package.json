@@ -1,0 +1,12 @@
+{
+  "name": "metlink-live-map",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A live map of every Metlink bus, train and ferry in the Wellington region.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  }
+}

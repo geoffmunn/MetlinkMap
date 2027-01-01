@@ -1,0 +1,625 @@
+:root {
+  color-scheme: light;
+  --panel: rgba(255, 255, 255, 0.94);
+  --ink: #0f172a;
+  --muted: #566173;
+  --hairline: rgba(15, 23, 42, 0.12);
+  --subtle: rgba(15, 23, 42, 0.06);
+  --accent: #0e7490;
+  --on-accent: #ffffff;
+  --shadow: 0 1px 2px rgba(15, 23, 42, 0.1), 0 6px 20px rgba(15, 23, 42, 0.14);
+  --radius: 12px;
+  --gap: 12px;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --panel: rgba(24, 30, 42, 0.94);
+  --ink: #f1f5f9;
+  --muted: #a3afc2;
+  --hairline: rgba(255, 255, 255, 0.14);
+  --subtle: rgba(255, 255, 255, 0.09);
+  --accent: #67e8f9;
+  --on-accent: #06222b;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: #e8ecef;
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+:root[data-theme='dark'] body {
+  background: #0c0c0c;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+#map {
+  position: fixed;
+  inset: 0;
+}
+
+/* The layer the vehicles are drawn on. Clicks pass through it to the map. */
+.vehicles {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  backdrop-filter: blur(10px) saturate(1.4);
+}
+
+/* ------------------------------------------------ title, status and filters */
+
+.hud {
+  position: fixed;
+  top: calc(var(--gap) + env(safe-area-inset-top));
+  left: calc(var(--gap) + env(safe-area-inset-left));
+  right: 64px; /* leaves room for the zoom buttons */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.hud > * {
+  pointer-events: auto;
+}
+
+.masthead {
+  padding: 10px 14px 11px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.masthead h1 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.status-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #94a3b8;
+}
+
+.status[data-state='live'] .status-dot {
+  background: #16a34a;
+  animation: pulse 2.4s ease-out infinite;
+}
+
+.status[data-state='problem'] .status-dot {
+  background: #ea580c;
+}
+
+.status[data-state='problem'] {
+  color: var(--ink);
+}
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.55); }
+  70% { box-shadow: 0 0 0 7px rgba(22, 163, 74, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 12px 0 6px;
+  border: 0;
+  border-radius: 17px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  backdrop-filter: blur(10px) saturate(1.4);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: opacity 0.15s;
+}
+
+.chip-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--panel);
+}
+
+.chip[data-mode='train'] .chip-icon,
+.chip[data-mode='cable'] .chip-icon {
+  border-radius: 7px; /* rail markers are squares on the map too */
+}
+
+.chip-icon svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+.chip-count {
+  min-width: 1ch;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.chip[aria-pressed='false'] {
+  color: var(--muted);
+}
+
+.chip[aria-pressed='false'] .chip-name {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+.chip[aria-pressed='false'] .chip-icon {
+  background: var(--subtle);
+  color: var(--muted);
+}
+
+/* ---------------------------------------------------------- selected vehicle */
+
+.card {
+  position: fixed;
+  left: calc(var(--gap) + env(safe-area-inset-left));
+  bottom: calc(var(--gap) + env(safe-area-inset-bottom));
+  width: 320px;
+  max-width: calc(100vw - 2 * var(--gap));
+  box-sizing: border-box;
+  padding: 14px;
+  animation: rise 0.18s ease-out;
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+}
+
+.card-badge {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 0 10px 0 7px;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12);
+}
+
+.card-badge svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+.card-title {
+  flex: 1;
+  min-width: 0;
+  padding-top: 1px;
+}
+
+.card-title h2 {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.card-title p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.icon-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: -3px -4px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.icon-button:hover {
+  background: var(--subtle);
+  color: var(--ink);
+}
+
+.icon-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.facts {
+  margin: 12px 0 0;
+  padding: 10px 0 0;
+  border-top: 1px solid var(--hairline);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.facts > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 2px 0;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.card-foot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.follow {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px 0 9px;
+  border: 1px solid var(--hairline);
+  border-radius: 8px;
+  background: none;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.follow:hover {
+  background: var(--subtle);
+}
+
+.follow svg {
+  width: 16px;
+  height: 16px;
+}
+
+.follow[aria-pressed='true'] {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.card-lag {
+  flex: 1;
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.3;
+  color: var(--muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  cursor: help;
+}
+
+/* ------------------------------------------------------------------- tooltip */
+
+.tooltip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 280px;
+  padding: 5px 10px 5px 5px;
+  border-radius: 9px;
+  background: rgba(15, 23, 42, 0.94);
+  color: #f8fafc;
+  font-size: 12.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.3);
+  will-change: transform;
+}
+
+.tooltip-tag {
+  flex: none;
+  padding: 3px 6px;
+  border-radius: 5px;
+  font-weight: 700;
+}
+
+.tooltip-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ------------------------------------------------------------------- notices */
+
+.notice {
+  position: fixed;
+  left: 50%;
+  bottom: calc(40px + env(safe-area-inset-bottom));
+  z-index: 4;
+  transform: translateX(-50%);
+  max-width: min(440px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.fatal {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  transform: translate(-50%, -50%);
+  width: min(420px, calc(100vw - 32px));
+  box-sizing: border-box;
+  margin: 0;
+  padding: 18px 20px;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ------------------------------------------------------------- map controls */
+
+.maplibregl-ctrl-top-right {
+  top: env(safe-area-inset-top);
+  right: env(safe-area-inset-right);
+}
+
+.maplibregl-ctrl-top-right .maplibregl-ctrl {
+  margin: var(--gap) var(--gap) 0 0;
+}
+
+.maplibregl-ctrl-group {
+  border-radius: 10px;
+  overflow: visible;
+}
+
+.maplibregl-ctrl-group:not(:empty) {
+  box-shadow: var(--shadow);
+}
+
+.maplibregl-ctrl-group button {
+  width: 34px;
+  height: 34px;
+}
+
+.maplibregl-ctrl-group button:first-child {
+  border-radius: 10px 10px 0 0;
+}
+
+.maplibregl-ctrl-group button:last-child {
+  border-radius: 0 0 10px 10px;
+}
+
+.maplibregl-ctrl-group button:only-child {
+  border-radius: 10px;
+}
+
+.basemaps {
+  position: relative;
+}
+
+.basemaps-button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: #1f2937;
+}
+
+.basemaps-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+.basemaps-menu {
+  position: absolute;
+  top: 0;
+  right: calc(100% + 8px);
+  min-width: 168px;
+  padding: 5px;
+  color: var(--ink);
+}
+
+.maplibregl-ctrl-group .basemaps-menu button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.maplibregl-ctrl-group .basemaps-menu button:hover {
+  background: var(--subtle);
+}
+
+.basemaps-menu button::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1.5px var(--muted);
+}
+
+.basemaps-menu button[aria-checked='true'] {
+  font-weight: 700;
+}
+
+.basemaps-menu button[aria-checked='true']::before {
+  background: var(--accent);
+  box-shadow: 0 0 0 1.5px var(--accent);
+}
+
+/* Match the built-in controls to the dark map. */
+:root[data-theme='dark'] .maplibregl-ctrl-group {
+  background: rgb(24, 30, 42);
+}
+
+:root[data-theme='dark'] .maplibregl-ctrl-group button + button {
+  border-top-color: rgba(255, 255, 255, 0.14);
+}
+
+:root[data-theme='dark'] .maplibregl-ctrl-group .maplibregl-ctrl-icon {
+  filter: invert(1);
+}
+
+:root[data-theme='dark'] .basemaps-button {
+  color: #e5e7eb;
+}
+
+:root[data-theme='dark'] .maplibregl-ctrl-attrib {
+  background: rgba(24, 30, 42, 0.8);
+  color: #cbd5e1;
+}
+
+:root[data-theme='dark'] .maplibregl-ctrl-attrib a {
+  color: #e2e8f0;
+}
+
+:root[data-theme='dark'] .maplibregl-ctrl-attrib-button {
+  filter: invert(1);
+}
+
+/* ------------------------------------------------------------ small screens */
+
+@media (max-width: 560px) {
+  :root {
+    --gap: 8px;
+  }
+
+  .masthead {
+    padding: 8px 12px 9px;
+  }
+
+  .masthead h1 {
+    font-size: 14px;
+  }
+
+  .chip {
+    height: 32px;
+    padding-right: 10px;
+  }
+
+  .chip-name {
+    display: none; /* the pictogram and the count say enough */
+  }
+
+  .card {
+    right: calc(var(--gap) + env(safe-area-inset-right));
+    width: auto;
+  }
+}
+
+/* Where the vehicle card would cover the map credits, the credits move above it. */
+@media (max-width: 900px) {
+  body.card-open .maplibregl-ctrl-bottom-right {
+    bottom: calc(var(--card-height, 0px) + var(--gap) + env(safe-area-inset-bottom));
+  }
+
+  body.card-open .notice {
+    bottom: calc(var(--card-height, 0px) + var(--gap) + 40px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status[data-state='live'] .status-dot,
+  .card {
+    animation: none;
+  }
+}

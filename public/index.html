@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en-NZ" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Metlink live map</title>
+  <meta name="description" content="Where every Metlink bus, train and ferry in the Wellington region is right now.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230e7490'/%3E%3Cpath fill='%23fff' fill-rule='evenodd' transform='translate(3.6 3.6) scale(.7)' d='M8 3h8a3 3 0 0 1 3 3v9.5a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 15.5V6a3 3 0 0 1 3-3zM8.2 5.6h7.6a1.2 1.2 0 0 1 1.2 1.2v3.6a1.2 1.2 0 0 1-1.2 1.2H8.2A1.2 1.2 0 0 1 7 10.4V6.8a1.2 1.2 0 0 1 1.2-1.2zM7.3 14.7a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0zM14.1 14.7a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0-2.6 0zM6.4 18.6h3.2v1.3a1.1 1.1 0 0 1-1.1 1.1h-1a1.1 1.1 0 0 1-1.1-1.1zM14.4 18.6h3.2v1.3a1.1 1.1 0 0 1-1.1 1.1h-1a1.1 1.1 0 0 1-1.1-1.1z'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@6.23.1/dist/maplibre-gl.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <div id="map" role="application" aria-label="Map of the Wellington region showing where buses, trains and ferries are"></div>
+
+  <div class="hud">
+    <header class="masthead panel">
+      <h1>Metlink live map</h1>
+      <p id="status" class="status" data-state="connecting" role="status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="status-text">Connecting…</span>
+      </p>
+    </header>
+    <div id="filters" class="filters" role="group" aria-label="Show or hide each kind of vehicle"></div>
+  </div>
+
+  <aside id="card" class="card panel" aria-label="Selected vehicle" hidden>
+    <div class="card-head">
+      <span id="card-badge" class="card-badge"></span>
+      <div class="card-title">
+        <h2 id="card-heading"></h2>
+        <p id="card-sub"></p>
+      </div>
+      <button id="card-close" class="icon-button" type="button" aria-label="Close" title="Close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <dl class="facts">
+      <div><dt>Speed</dt><dd id="fact-speed"></dd></div>
+      <div id="fact-seats-row"><dt>Seats</dt><dd id="fact-seats"></dd></div>
+      <div><dt>Vehicle</dt><dd id="fact-vehicle"></dd></div>
+    </dl>
+    <div class="card-foot">
+      <button id="card-follow" class="follow" type="button" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2" fill="currentColor"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 1.8v3.4M12 18.8v3.4M1.8 12h3.4M18.8 12h3.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>Follow</span>
+      </button>
+      <p id="card-lag" class="card-lag" title="Each vehicle is drawn a few seconds in the past, so that it can glide between the positions it has reported instead of jumping."></p>
+    </div>
+  </aside>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+  <div id="notice" class="notice panel" role="alert" hidden></div>
+
+  <noscript><p class="fatal panel">This map needs JavaScript to run.</p></noscript>
+
+  <script src="js/geo.js"></script>
+  <script src="js/motion.js"></script>
+  <script src="js/fleet.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
